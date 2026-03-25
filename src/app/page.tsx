@@ -62,7 +62,7 @@ const poemStanzas = [
     lines: [
       "Im Dunkel des Saals, vor der Leinwand aus Licht,",
       "such ich nach Antworten, doch finde sie nicht.",
-      "Vierundneunzig Geheimnisse, in Grady versteckt,",
+      "Neunundvierzig Geheimnisse, in Grady versteckt,",
       "haben in mir eine neue Sehnsucht geweckt.",
     ],
     note: "Das Kino als Zufluchtsort",
