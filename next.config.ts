@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: 'export',      // Ganz wichtig für GitHub Pages!
+  images: {
+    unoptimized: true,   // GitHub Pages unterstützt die Standard-Bildoptimierung nicht
+  },
 };
 
 export default nextConfig;
