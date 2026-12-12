@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
+import { MotionConfig, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -157,7 +157,7 @@ const trauerphasen = [
     icon: Heart,
     color: "from-purple-900/60 to-indigo-800/40",
     accent: "#a78bfa",
-    sam: "Im Dunkel des Kinosaals sucht Sam nach Antworten, die er nicht findet. Grady mit seinen 94 Geheimnissen spiegelt seine innere Leere – er flüchtet ins Dunkle.",
+    sam: "Im Dunkel des Kinosaals sucht Sam nach Antworten, die er nicht findet. Grady mit seinen 49 Geheimnissen spiegelt seine innere Leere – er flüchtet ins Dunkle.",
     stanza: "Strophe 4",
     symbol: "🌫️ Im Dunkel des Saals – Antworten suchen",
     quote: "„such ich nach Antworten, doch finde sie nicht“",
@@ -250,70 +250,16 @@ const hilfsangebote = [
 ];
 
 function StanzaBlock({ stanza, index }: { stanza: typeof poemStanzas[0]; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-  }, []);
-
-  // Auf Mobile: useScroll nicht verwenden (zu teuer bei vielen Elementen)
-  const { scrollYProgress } = useScroll({
-    target: isMobile ? undefined : ref,
-    offset: ["start end", "center center"],
-  });
-  const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [0, 1, 1]);
-  const y = useTransform(scrollYProgress, [0, 0.5], [60, 0]);
   const isEven = index % 2 === 0;
 
-  if (isMobile) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        viewport={{ once: true, margin: "-40px" }}
-        className={`relative flex ${isEven ? "justify-start" : "justify-end"} px-4`}
-      >
-        <div className="relative max-w-2xl w-full">
-          <div
-            className="relative rounded-lg overflow-hidden notebook-lines"
-            style={{
-              background: "linear-gradient(135deg, rgba(10,22,40,0.97) 0%, rgba(5,13,26,0.99) 100%)",
-              border: "1px solid rgba(245,158,11,0.15)",
-              boxShadow: "0 4px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(245,158,11,0.03)",
-            }}
-          >
-            <div className="absolute -top-1 left-8 w-16 h-3 bg-amber-400/30 rotate-1 rounded" />
-            <div className="absolute left-12 top-0 bottom-0 w-px" style={{ background: "rgba(239,68,68,0.2)" }} />
-            <div className="absolute left-4 top-4 w-4 h-4 rounded-full bg-[#050d1a] border border-amber-500/20 flex items-center justify-center">
-              <span className="text-[8px] font-mono" style={{ color: "rgba(245,158,11,0.5)" }}>{stanza.id}</span>
-            </div>
-            <div className="pl-16 pr-8 py-8">
-              {stanza.lines.map((line, i) => (
-                <p
-                  key={i}
-                  className="text-lg leading-[32px]"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic", color: "#fef3c7", letterSpacing: "0.02em" }}
-                >
-                  {line}
-                </p>
-              ))}
-            </div>
-            <div className="flex items-center gap-2 px-16 pb-4" style={{ borderTop: "1px solid rgba(56,189,248,0.08)" }}>
-              <div className="w-1 h-1 rounded-full" style={{ background: "#38bdf8" }} />
-              <span className="text-xs font-mono tracking-widest uppercase" style={{ color: "rgba(56,189,248,0.5)" }}>
-                {stanza.note}
-              </span>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    );
-  }
-
   return (
-    <motion.div ref={ref} style={{ opacity, y }} className={`relative flex ${isEven ? "justify-start" : "justify-end"} px-4 md:px-0`}>
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      viewport={{ once: true, amount: 0.15 }}
+      className={`relative flex ${isEven ? "justify-start" : "justify-end"} px-4 md:px-0`}
+    >
       <div className="relative max-w-2xl w-full md:w-auto">
         <div
           className="relative rounded-lg overflow-hidden notebook-lines"
@@ -330,17 +276,13 @@ function StanzaBlock({ stanza, index }: { stanza: typeof poemStanzas[0]; index: 
           </div>
           <div className="pl-16 pr-8 py-8">
             {stanza.lines.map((line, i) => (
-              <motion.p
+              <p
                 key={i}
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.12, duration: 0.5 }}
-                viewport={{ once: true }}
                 className="text-lg md:text-xl leading-[32px]"
                 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic", color: "#fef3c7", letterSpacing: "0.02em" }}
               >
                 {line}
-              </motion.p>
+              </p>
             ))}
           </div>
           <div className="flex items-center gap-2 px-16 pb-4" style={{ borderTop: "1px solid rgba(56,189,248,0.08)" }}>
@@ -363,8 +305,7 @@ function TrauerphaseCard({ phase, index }: { phase: typeof trauerphasen[0]; inde
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] }}
-      viewport={{ once: true, margin: "-50px" }}
-      style={{ willChange: "transform" }}
+      viewport={{ once: true, amount: 0.15 }}
       className="dossier-paper rounded-xl overflow-hidden cursor-pointer"
       onClick={() => setOpen(!open)}
     >
@@ -391,58 +332,50 @@ function TrauerphaseCard({ phase, index }: { phase: typeof trauerphasen[0]; inde
         <motion.div
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          style={{ willChange: "transform" }}
         >
           <ChevronDown size={18} style={{ color: `${phase.accent}80` }} />
         </motion.div>
       </div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateRows: open ? "1fr" : "0fr",
-          transition: "grid-template-rows 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-        }}
-      >
-        <div style={{ overflow: "hidden" }}>
-          <motion.div
-            initial={false}
-            animate={{ opacity: open ? 1 : 0 }}
-            transition={{ duration: 0.25, delay: open ? 0.1 : 0 }}
-          >
-            <div className="p-5 space-y-4">
-              <blockquote
-                className="border-l-2 pl-4 py-1 italic text-base"
-                style={{
-                  borderColor: phase.accent,
-                  color: "#fef3c7",
-                  fontFamily: "'Playfair Display', serif",
-                  background: `${phase.accent}08`,
-                  borderRadius: "0 8px 8px 0",
-                }}
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, scaleY: 0.98 }}
+          animate={{ opacity: 1, scaleY: 1 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          style={{ transformOrigin: "top" }}
+        >
+          <div className="p-5 space-y-4">
+            <blockquote
+              className="border-l-2 pl-4 py-1 italic text-base"
+              style={{
+                borderColor: phase.accent,
+                color: "#fef3c7",
+                fontFamily: "'Playfair Display', serif",
+                background: `${phase.accent}08`,
+                borderRadius: "0 8px 8px 0",
+              }}
+            >
+              {phase.quote}
+            </blockquote>
+            <p className="text-sm leading-relaxed" style={{ color: "rgba(254,243,199,0.75)" }}>
+              {phase.sam}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span
+                className="px-3 py-1 rounded-full text-xs font-mono"
+                style={{ background: `${phase.accent}15`, border: `1px solid ${phase.accent}30`, color: phase.accent }}
               >
-                {phase.quote}
-              </blockquote>
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(254,243,199,0.75)" }}>
-                {phase.sam}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <span
-                  className="px-3 py-1 rounded-full text-xs font-mono"
-                  style={{ background: `${phase.accent}15`, border: `1px solid ${phase.accent}30`, color: phase.accent }}
-                >
-                  📖 {phase.stanza}
-                </span>
-                <span
-                  className="px-3 py-1 rounded-full text-xs font-mono"
-                  style={{ background: "rgba(254,243,199,0.05)", border: "1px solid rgba(254,243,199,0.1)", color: "rgba(254,243,199,0.6)" }}
-                >
-                  {phase.symbol}
-                </span>
-              </div>
+                📖 {phase.stanza}
+              </span>
+              <span
+                className="px-3 py-1 rounded-full text-xs font-mono"
+                style={{ background: "rgba(254,243,199,0.05)", border: "1px solid rgba(254,243,199,0.1)", color: "rgba(254,243,199,0.6)" }}
+              >
+                {phase.symbol}
+              </span>
             </div>
-          </motion.div>
-        </div>
-      </div>
+          </div>
+        </motion.div>
+      )}
     </motion.div>
   );
 }
@@ -454,9 +387,9 @@ function HilfsangebotCard({ item, index }: { item: typeof hilfsangebote[0]; inde
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.5 }}
-      viewport={{ once: true, margin: "-30px" }}
-      className={`rounded-2xl p-6 bg-gradient-to-br ${item.color} relative overflow-hidden backdrop-blur-none-mobile`}
-      style={{ border: `1px solid ${item.accent}25`, backdropFilter: "blur(10px)", willChange: "opacity, transform" }}
+      viewport={{ once: true, amount: 0.15 }}
+      className={`rounded-2xl p-6 bg-gradient-to-br ${item.color} relative overflow-hidden`}
+      style={{ border: `1px solid ${item.accent}25` }}
     >
       <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full blur-3xl opacity-20 hidden md:block" style={{ background: item.accent }} />
       <span
@@ -507,26 +440,23 @@ function HilfsangebotCard({ item, index }: { item: typeof hilfsangebote[0]; inde
 
 export default function Page() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({ target: containerRef });
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0]);
-  const heroScale = useTransform(scrollYProgress, [0, 0.08], [1, 0.97]);
-  const progressBar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-  }, []);
+  const smoothScrollProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  const heroOpacity = useTransform(smoothScrollProgress, [0, 0.08], [1, 0]);
+  const progressBar = useTransform(smoothScrollProgress, [0, 1], [0, 1]);
 
   return (
-    <div ref={containerRef} className="film-grain relative">
-      <ParticleField />
+    <MotionConfig reducedMotion="user">
+      <div ref={containerRef} className="film-grain relative">
+      <ParticleField heroRef={heroRef} />
 
       {/* Reading progress */}
       <div className="fixed top-0 left-0 right-0 h-0.5 z-50" style={{ background: "rgba(245,158,11,0.1)" }}>
         <motion.div
-          className="h-full"
+          className="h-full origin-left"
           style={{
-            width: progressBar,
+            scaleX: progressBar,
             background: "linear-gradient(90deg, #f59e0b, #f97316, #22d3ee, #f59e0b)",
             boxShadow: "0 0 8px rgba(245,158,11,0.8)",
           }}
@@ -537,8 +467,7 @@ export default function Page() {
       <nav
         className="fixed top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 px-4 py-2 rounded-full"
         style={{
-          background: "rgba(5,13,26,0.85)",
-          backdropFilter: "blur(20px)",
+          background: "rgba(5,13,26,0.96)",
           border: "1px solid rgba(245,158,11,0.15)",
           boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
         }}
@@ -569,7 +498,8 @@ export default function Page() {
 
       {/* HERO */}
       <motion.section
-        style={isMobile ? { opacity: heroOpacity } : { opacity: heroOpacity, scale: heroScale }}
+        ref={heroRef}
+        style={{ opacity: heroOpacity }}
         className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
       >
         <div
@@ -580,10 +510,10 @@ export default function Page() {
         />
         <div className="absolute top-8 left-8 opacity-10"><Film size={48} className="text-amber-400" /></div>
         <div className="absolute bottom-8 right-8 opacity-10"><Film size={32} className="text-amber-400" /></div>
-        {!isMobile && [...Array(24)].map((_, i) => (
+        {[...Array(24)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-px h-px bg-amber-200 rounded-full pulse-slow"
+            className="absolute hidden md:block w-px h-px bg-amber-200 rounded-full pulse-slow"
             style={{
               left: `${5 + (i * 3.8) % 90}%`,
               top: `${5 + (i * 7.3) % 50}%`,
@@ -689,7 +619,7 @@ export default function Page() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ duration: 1 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.15 }}
           className="flex items-center gap-4 mb-16"
         >
           <div className="h-px flex-1" style={{ background: "linear-gradient(to right, transparent, rgba(245,158,11,0.3))" }} />
@@ -710,7 +640,7 @@ export default function Page() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.15 }}
           className="mt-20 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full" style={{ background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.15)" }}>
@@ -734,7 +664,7 @@ export default function Page() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center mb-4"
           >
             <div className="inline-block border-2 px-4 py-1 rounded rotate-1 mb-6" style={{ borderColor: "rgba(134,239,172,0.4)", color: "rgba(134,239,172,0.5)" }}>
@@ -754,7 +684,7 @@ export default function Page() {
             initial={{ opacity: 0, scaleX: 0 }}
             whileInView={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="flex items-end justify-center gap-1 md:gap-2 mb-12 h-20"
           >
             {[40, 65, 55, 80, 45].map((h, i) => (
@@ -782,7 +712,7 @@ export default function Page() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center mt-8 text-xs font-mono"
             style={{ color: "rgba(254,243,199,0.25)" }}
           >
@@ -798,7 +728,7 @@ export default function Page() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center mb-16"
           >
             <span
@@ -822,7 +752,7 @@ export default function Page() {
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="flex items-center gap-4 p-4 rounded-xl mb-10"
             style={{ background: "linear-gradient(135deg, rgba(239,68,68,0.15), rgba(220,38,38,0.08))", border: "1px solid rgba(239,68,68,0.3)" }}
           >
@@ -852,7 +782,7 @@ export default function Page() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             className="text-center mt-12 flex items-center justify-center gap-2"
           >
             <ExternalLink size={12} style={{ color: "rgba(56,189,248,0.4)" }} />
@@ -874,7 +804,7 @@ export default function Page() {
             />
           ))}
         </div>
-        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ duration: 1 }} viewport={{ once: true }}>
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ duration: 1 }} viewport={{ once: true, amount: 0.15 }}>
           <p className="text-xs font-mono tracking-widest uppercase mb-2" style={{ color: "rgba(245,158,11,0.4)" }}>
             Hard Land · Benedict Wells · 2021
           </p>
@@ -890,7 +820,7 @@ export default function Page() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.15 }}
           className="inline-flex items-center gap-2 mt-8 px-4 py-2 rounded-full text-xs font-mono tracking-widest uppercase"
           style={{ background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.2)", color: "rgba(245,158,11,0.6)" }}
           whileHover={{ scale: 1.05 }}
@@ -915,6 +845,7 @@ export default function Page() {
           </Link>
         </div>
       </footer>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
